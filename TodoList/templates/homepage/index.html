@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Todo Dashboard</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #0f2027, #000);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+/* Glass Container */
+.center-column {
+  background: rgba(10, 20, 30, 0.9);
+  backdrop-filter: blur(12px);
+  border-radius: 24px;
+  padding: 40px;
+  max-width: 650px;
+  width: 100%;
+  box-shadow: 0 0 30px #00f7ff;
+  color: #fff;
+}
+
+/* Header */
+.username {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.success-title {
+  color: #00f7ff;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 24px;
+  padding: 8px 16px;
+  background: rgba(0, 247, 255, 0.15);
+  border-radius: 10px;
+  display: inline-block;
+}
+
+/* Form */
+.task-form {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.task-form input[type="text"] {
+  flex: 1;
+  padding: 14px 18px;
+  background: transparent;
+  border: 1px solid #00f7ff;
+  border-radius: 12px;
+  color: #fff;
+}
+
+.task-form input::placeholder {
+  color: #aaa;
+}
+
+.task-form input:focus {
+  outline: none;
+  box-shadow: 0 0 12px rgba(0, 247, 255, 0.6);
+}
+
+/* Buttons */
+.btn {
+  padding: 14px 24px;
+  border: none;
+  border-radius: 25px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.3s;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn-primary {
+  background: linear-gradient(90deg, #00f7ff, #00c6ff);
+  color: #000;
+}
+
+.btn-primary:hover {
+  box-shadow: 0 0 20px #00f7ff;
+}
+
+.logout-btn {
+  background: linear-gradient(90deg, #ef4444, #dc2626);
+  color: white;
+  margin-bottom: 24px;
+}
+
+.logout-btn:hover {
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.8);
+}
+
+/* Stats */
+.task-stats {
+  font-size: 14px;
+  margin-bottom: 24px;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  color: #ccc;
+}
+
+/* Todo List */
+.todo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.item-row {
+  display: flex;
+  align-items: flex-start;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(0, 247, 255, 0.3);
+  border-radius: 14px;
+  transition: 0.3s;
+  flex-direction: column;
+}
+
+.item-row:hover {
+  box-shadow: 0 0 15px rgba(0, 247, 255, 0.6);
+  transform: translateX(5px);
+}
+
+.item-row.completed {
+  opacity: 0.6;
+}
+
+/* Small Buttons */
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 13px;
+  border-radius: 8px;
+}
+
+.btn-info {
+  background: linear-gradient(90deg, #00f7ff, #007bff);
+  color: #000;
+}
+
+.btn-danger {
+  background: linear-gradient(90deg, #ef4444, #dc2626);
+  color: white;
+}
+
+.btn-info:hover,
+.btn-danger:hover {
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.4);
+}
+
+.task-text {
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+/* Task card layout */
+.task-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Actions row */
+.task-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Left buttons */
+.left-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Share form */
+.share-form {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.share-form input {
+  width: 120px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid #00f7ff;
+  background: transparent;
+  color: #fff;
+  font-size: 13px;
+}
+
+.share-form input::placeholder {
+  color: #aaa;
+}
+
+/* Shared label */
+.shared-label {
+  font-size: 12px;
+  color: #00f7ff;
+  opacity: 0.8;
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .task-form {
+    flex-direction: column;
+  }
+  .task-actions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="center-column">
+
+  <h4 class="username">
+  {{ request.user.get_full_name|default:request.user.username }}
+</h4>
+
+  <h5 class="success-title">
+    {% if messages %}
+      {% for message in messages %}
+        <center>
+          <h4 style="color: {% if message.tags == 'error' %}firebrick{% else %}dodgerblue{% endif %};">
+            {{ message }}
+          </h4>
+        </center>
+      {% endfor %}
+    {% endif %}
+  </h5>
+
+  <!-- Add Task Form -->
+  <form action="" class="task-form" method="POST">
+    {% csrf_token %}
+    <input type="text" placeholder="Add a new task..." name="task" required>
+    <input class="btn btn-primary" value="Add Task" type="submit">
+  </form>
+
+  <a href="{% url 'logout' %}">
+    <input class="btn logout-btn" type="button" value="Logout">
+  </a>
+
+  <p class="task-stats">📊 Finished Tasks: {{ finished_tasks }} | Unfinished Tasks: {{ unfinished_tasks }}</p>
+
+  <!-- Todo List -->
+  <div class="todo-list">
+    {% for task in tasks %}
+    <div class="item-row {% if task.is_completed %}completed{% endif %}">
+
+      <div class="task-card">
+
+        <!-- Task Text -->
+        <div class="task-text">
+          {% if task.is_completed %}
+            <strike>{{ task.content }}</strike>
+          {% else %}
+            {{ task.content }}
+          {% endif %}
+        </div>
+
+        <!-- Actions -->
+        <div class="task-actions">
+
+          <div class="left-actions">
+            <a href="{% url 'update_task_status' task.id %}" class="btn btn-sm btn-info">Update</a>
+            <a href="{% url 'delete_task' task.id %}" class="btn btn-sm btn-danger">Delete</a>
+          </div>
+
+          {% if task.user == request.user %}
+          <form method="POST" action="{% url 'share_task' task.id %}" class="share-form">
+            {% csrf_token %}
+            <input type="text" name="username" placeholder="Username" required>
+            <button type="submit" class="btn btn-sm btn-info">Share</button>
+          </form>
+          {% else %}
+            <span class="shared-label">🔗 Shared</span>
+          {% endif %}
+
+        </div>
+
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+
+</body>
+</html>
